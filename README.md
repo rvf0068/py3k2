@@ -56,6 +56,12 @@ Available constructors:
 - direct_product(G, H, ...).
 - semidirect_product(N, H, action) for a specified action of H on N by
   automorphisms.
+- permutation_group(generators) to generate a finite subgroup of a symmetric
+  group directly from permutations, with an order cap.
+
+The permutation-group constructor uses only tuples and Python dictionaries,
+so it can generate small examples without SymPy, SageMath, or GAP. It raises
+GroupConstructionLimit if the configured maximum group order is exceeded.
 
 The multiplication table uses quadratic memory. Full validation checks
 associativity in cubic time, so this representation is intended for

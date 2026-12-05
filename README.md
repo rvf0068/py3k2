@@ -10,15 +10,40 @@ on Android. SageMath and GAP are not runtime dependencies.
 
 ### Termux
 
-Install Python through Termux, then create a virtual environment:
+Install Python and Git from the Termux package repository. No virtual
+environment is needed for this installation: pip installs py3k2 and its
+NetworkX dependency in your user site, under your home directory.
 
 ~~~console
-pkg install python
-python -m venv .venv
-source .venv/bin/activate
-python -m pip install --upgrade pip
-python -m pip install .
+pkg update
+pkg upgrade
+pkg install python git
+git clone https://github.com/rvf0068/py3k2.git
+cd py3k2
+python -m pip install --user .
 ~~~
+
+Check the installation:
+
+~~~console
+python -c "import py3k2, networkx; print('py3k2:', py3k2.__file__); print('NetworkX:', networkx.__version__)"
+~~~
+
+To update py3k2 later:
+
+~~~console
+cd ~/py3k2
+git pull
+python -m pip install --user --upgrade .
+~~~
+
+Termux manages its own Python and pip packages. Do not run
+`pip install --upgrade pip`; update Python and pip with `pkg upgrade`
+instead. The `--user` option keeps this project's Python packages in your
+user installation rather than writing them into Termux-managed package
+directories. If pip reports an externally-managed-environment error on a
+future Termux version, do not bypass it blindly; use the installation
+method recommended by that Termux version.
 
 ### Desktop Linux
 

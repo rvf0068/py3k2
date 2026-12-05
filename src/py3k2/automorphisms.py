@@ -95,3 +95,141 @@ def is_regular_action(
         len({permutation[i] for permutation in permutation_set}) == len(point_list)
         for i in range(len(point_list))
     )
+
+
+
+class SearchLimitExceeded(RuntimeError):
+    """Raised when an exhaustive regular-subgroup search exceeds a safety cap."""
+
+
+def find_regular_automorphism_subgroup(
+    graph: nx.Graph,
+    *,
+    max_automorphisms: int = 10_000,
+    max_subgroups: int = 100_000,
+) -> tuple[dict, ...] | None:
+    """Find a regular subgroup of Aut(graph), or return None if none exists.
+
+    The automorphism group is enumerated with NetworkX, then its subgroups of
+    order |V(graph)| are explored by adjoining one generator at a time. Only
+    semiregular subgroups are retained: every nonidentity element must fix no
+    vertex. A semiregular subgroup of order |V| acts regularly.
+
+    This is an exhaustive search for graphs whose automorphism group and
+    subgroup lattice fit within the supplied limits. If either limit is
+    exceeded, SearchLimitExceeded is raised instead of returning a possibly
+    incorrect negative answer.
+
+    A graph is a Cayley graph (allowing a disconnected Cayley graph when the
+    connection set does not generate the group) exactly when this search
+    finds a regular subgroup.
+    """
+    if graph.is_directed() or graph.is_multigraph():
+        raise TypeError("graph must be a simple undirected graph")
+    vertices = tuple(graph)
+    degree = len(vertices)
+    if degree == 0:
+        return None
+    if max_automorphisms < 1 or max_subgroups < 1:
+        raise ValueError("search limits must be positive integers")
+
+    point_index = {vertex: i for i, vertex in enumerate(vertices)}
+    elements: list[tuple[int, ...]] = []
+    for mapping in automorphisms(graph):
+        if len(elements) >= max_automorphisms:
+            raise SearchLimitExceeded(
+                f"automorphism count exceeds max_automorphisms={max_automorphisms}"
+            )
+        elements.append(tuple(point_index[mapping[v]] for v in vertices))
+
+    identity = tuple(range(degree))
+    automorphism_set = set(elements)
+    if len(automorphism_set) != len(elements):
+        raise RuntimeError("automorphism enumeration returned duplicate permutations")
+    if identity not in automorphism_set:
+        raise RuntimeError("automorphism enumeration omitted the identity")
+    if len(automorphism_set) < degree:
+        return None
+
+    def compose(
+        left: tuple[int, ...], right: tuple[int, ...]
+    ) -> tuple[int, ...]:
+        return tuple(left[right[i]] for i in range(degree))
+
+    inverse_cache: dict[tuple[int, ...], tuple[int, ...]] = {}
+
+    def inverse(permutation: tuple[int, ...]) -> tuple[int, ...]:
+        if permutation not in inverse_cache:
+            result = [0] * degree
+            for source, target in enumerate(permutation):
+                result[target] = source
+            inverse_cache[permutation] = tuple(result)
+        return inverse_cache[permutation]
+
+    def semiregular(subgroup: frozenset[tuple[int, ...]]) -> bool:
+        return all(
+            len({permutation[i] for permutation in subgroup}) == len(subgroup)
+            for i in range(degree)
+        )
+
+    def generated_subgroup(
+        subgroup: frozenset[tuple[int, ...]],
+        generator: tuple[int, ...],
+    ) -> frozenset[tuple[int, ...]] | None:
+        steps = tuple(subgroup) + (generator, inverse(generator))
+        closure = {identity}
+        frontier = [identity]
+        while frontier:
+            current = frontier.pop()
+            for step in steps:
+                candidate = compose(current, step)
+                if candidate not in closure:
+                    if candidate not in automorphism_set:
+                        raise RuntimeError(
+                            "automorphism set is not closed under composition"
+                        )
+                    closure.add(candidate)
+                    if len(closure) > degree:
+                        return None
+                    frontier.append(candidate)
+        return frozenset(closure)
+
+    # If the full automorphism group already has order |V|, it is the only
+    # possible regular subgroup of that order.
+    if len(automorphism_set) == degree:
+        if semiregular(frozenset(automorphism_set)):
+            return tuple(
+                {vertices[i]: vertices[permutation[i]] for i in range(degree)}
+                for permutation in elements
+            )
+        return None
+
+    start = frozenset({identity})
+    visited = {start}
+    frontier_subgroups = [start]
+    cursor = 0
+    while cursor < len(frontier_subgroups):
+        subgroup = frontier_subgroups[cursor]
+        cursor += 1
+        if len(subgroup) == degree:
+            return tuple(
+                {vertices[i]: vertices[permutation[i]] for i in range(degree)}
+                for permutation in subgroup
+            )
+
+        for generator in elements:
+            if generator in subgroup:
+                continue
+            candidate = generated_subgroup(subgroup, generator)
+            if candidate is None or candidate in visited:
+                continue
+            if degree % len(candidate) != 0 or not semiregular(candidate):
+                continue
+            visited.add(candidate)
+            if len(visited) > max_subgroups:
+                raise SearchLimitExceeded(
+                    f"subgroup count exceeds max_subgroups={max_subgroups}"
+                )
+            frontier_subgroups.append(candidate)
+
+    return None

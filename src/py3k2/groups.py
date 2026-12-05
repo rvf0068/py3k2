@@ -7,14 +7,16 @@ work, not as a replacement for GAP or a general-purpose computer algebra system.
 
 from __future__ import annotations
 
-from collections.abc import Callable, Iterable, Sequence
+from collections.abc import Callable, Iterable, Iterator, Sequence
 from itertools import product
-from typing import TypeVar
+from typing import Generic, TypeVar
 
 Element = TypeVar("Element")
+NormalElement = TypeVar("NormalElement")
+ActingElement = TypeVar("ActingElement")
 
 
-class FiniteGroup:
+class FiniteGroup(Generic[Element]):
     """A finite group whose elements are hashable Python objects.
 
     Parameters
@@ -87,7 +89,7 @@ class FiniteGroup:
         *,
         validate: bool = True,
         name: str | None = None,
-    ) -> FiniteGroup:
+    ) -> FiniteGroup[Element]:
         """Build a group from a square table whose entries are elements."""
         values = tuple(elements)
         if len(table) != len(values) or any(len(row) != len(values) for row in table):
@@ -164,7 +166,7 @@ class FiniteGroup:
     def __len__(self) -> int:
         return self.group_order
 
-    def __iter__(self):
+    def __iter__(self) -> Iterator[Element]:
         return iter(self._elements)
 
     def __contains__(self, element: object) -> bool:
@@ -262,10 +264,10 @@ def direct_product(*groups: FiniteGroup) -> FiniteGroup[tuple]:
 
 
 def semidirect_product(
-    normal: FiniteGroup,
-    acting: FiniteGroup,
-    action: Callable[[Element, Element], Element],
-) -> FiniteGroup[tuple]:
+    normal: FiniteGroup[NormalElement],
+    acting: FiniteGroup[ActingElement],
+    action: Callable[[ActingElement, NormalElement], NormalElement],
+) -> FiniteGroup[tuple[NormalElement, ActingElement]]:
     """Return normal ⋊ acting for a specified action by automorphisms.
 
     action(h, n) means the image of n under the automorphism associated with
@@ -303,7 +305,10 @@ def semidirect_product(
     elements = tuple(product(normal.elements, acting.elements))
     identity = (normal.identity, acting.identity)
 
-    def operation(left: tuple, right: tuple) -> tuple:
+    def operation(
+        left: tuple[NormalElement, ActingElement],
+        right: tuple[NormalElement, ActingElement],
+    ) -> tuple[NormalElement, ActingElement]:
         n, h = left
         m, k = right
         return (

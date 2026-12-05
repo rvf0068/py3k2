@@ -1,6 +1,12 @@
 """Tools for locally 3K2 graphs and related cubic bipartite graphs."""
 
-from py3k2.automorphisms import automorphisms, is_automorphism, is_regular_action
+from py3k2.automorphisms import (
+    SearchLimitExceeded,
+    automorphisms,
+    find_regular_automorphism_subgroup,
+    is_automorphism,
+    is_regular_action,
+)
 from py3k2.bipartite_clique import bipartite_clique_graph
 from py3k2.cayley import cayley_graph, is_generating_set, left_regular_action
 from py3k2.examples import thesis_order21_example
@@ -14,11 +20,13 @@ from py3k2.reconstruction import (
 
 __all__ = [
     "FiniteGroup",
+    "SearchLimitExceeded",
     "automorphisms",
     "bipartite_clique_graph",
     "cayley_graph",
     "cyclic_group",
     "direct_product",
+    "find_regular_automorphism_subgroup",
     "girth",
     "is_automorphism",
     "is_cubic_bipartite_girth_at_least_8",

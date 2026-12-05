@@ -126,6 +126,26 @@ are the 2-subsets of a 6-element set, with two vertices adjacent when the
 corresponding subsets are disjoint. Its bipartite clique graph is cubic and
 has girth at least 8; it is used as a reconstruction regression test.
 
+
+### Reproducible order-21 example
+
+The function `thesis_order21_example()` constructs the nonabelian group
+\(C_7 \rtimes C_3\), the six-element generating set from the thesis, and
+its locally \(3K_2\) Cayley graph. A regression test constructs its
+42-vertex bipartite clique graph and exhaustively enumerates its
+automorphisms. The automorphism group has order 42 but is not transitive,
+so it cannot be a regular group of order 42; hence the bipartite clique
+graph is not Cayley.
+
+~~~python
+from py3k2 import thesis_order21_example, bipartite_clique_graph, automorphisms
+
+group, generators, G = thesis_order21_example()
+B = bipartite_clique_graph(G)
+print(len(group), len(generators), G.number_of_nodes(), B.number_of_nodes())
+print(len(list(automorphisms(B))))
+~~~
+
 ## Development and testing
 
 The GitHub Actions workflow runs on Ubuntu for Python 3.10–3.13.

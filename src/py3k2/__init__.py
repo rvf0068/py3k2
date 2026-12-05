@@ -3,6 +3,7 @@
 from py3k2.automorphisms import automorphisms, is_automorphism, is_regular_action
 from py3k2.bipartite_clique import bipartite_clique_graph
 from py3k2.cayley import cayley_graph, is_generating_set, left_regular_action
+from py3k2.examples import thesis_order21_example
 from py3k2.groups import FiniteGroup, cyclic_group, direct_product, semidirect_product
 from py3k2.local_properties import is_locally_3k2
 from py3k2.reconstruction import (
@@ -27,4 +28,5 @@ __all__ = [
     "left_regular_action",
     "reconstruct_locally_3k2_graph",
     "semidirect_product",
+    "thesis_order21_example",
 ]

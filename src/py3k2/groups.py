@@ -93,7 +93,9 @@ class FiniteGroup(Generic[Element]):
         """Build a group from a square table whose entries are elements."""
         values = tuple(elements)
         if len(table) != len(values) or any(len(row) != len(values) for row in table):
-            raise ValueError("multiplication table must be square of order len(elements)")
+            raise ValueError(
+                "multiplication table must be square of order len(elements)"
+            )
         indices = {value: i for i, value in enumerate(values)}
         try:
             index_table = tuple(tuple(indices[value] for value in row) for row in table)
@@ -120,7 +122,9 @@ class FiniteGroup(Generic[Element]):
                 self._table[i][j] == e and self._table[j][i] == e
                 for j in range(n)
             ):
-                raise ValueError(f"element {self._elements[i]!r} has no two-sided inverse")
+                raise ValueError(
+                    f"element {self._elements[i]!r} has no two-sided inverse"
+                )
 
         for i in range(n):
             for j in range(n):

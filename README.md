@@ -101,8 +101,17 @@ is_regular_action(permutations, points, graph=G) verifies that a supplied
 set of permutations forms a regular subgroup of the automorphism group
 when a graph is supplied.
 
-The regular-action checker verifies the proposed permutations; it does not
-search automatically for all regular subgroups.
+The regular-action checker verifies the proposed permutations.
+
+`find_regular_automorphism_subgroup(G)` performs an exhaustive search for
+a regular subgroup of the automorphism group. It enumerates graph
+automorphisms and explores semiregular subgroups, with configurable limits
+on the number of automorphisms and subgroups. If a limit is exceeded, it
+raises `SearchLimitExceeded`; it does not silently report a negative result.
+Finding a regular subgroup certifies that the graph is Cayley. Returning
+`None` certifies that it is not Cayley only when the search finishes without
+exceeding either limit. For highly symmetric graphs, this computation can
+be expensive.
 
 ## Example
 

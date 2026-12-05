@@ -43,3 +43,24 @@ def test_reject_invalid_semidirect_action():
 def test_reject_operation_without_two_sided_identity():
     with pytest.raises(ValueError, match="identity"):
         FiniteGroup((0, 1, 2), lambda a, b: (a - b) % 3, 0)
+
+
+
+def test_permutation_group_from_generators():
+    from py3k2 import permutation_group
+
+    transposition = (1, 0, 2)
+    cycle = (1, 2, 0)
+    group = permutation_group([transposition, cycle])
+
+    assert len(group) == 6
+    assert not group.is_abelian()
+    assert group.element_order(transposition) == 2
+    assert group.element_order(cycle) == 3
+
+
+def test_permutation_group_order_limit():
+    from py3k2 import GroupConstructionLimit, permutation_group
+
+    with pytest.raises(GroupConstructionLimit):
+        permutation_group([(1, 0, 2), (1, 2, 0)], max_order=5)

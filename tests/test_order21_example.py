@@ -3,8 +3,8 @@ from py3k2 import (
     bipartite_clique_graph,
     girth,
     is_locally_3k2,
-    is_regular_action,
     find_regular_automorphism_subgroup,
+    is_regular_action,
     thesis_order21_example,
 )
 

@@ -61,7 +61,10 @@ def is_regular_action(
     permutation_list: list[tuple[int, ...]] = []
     for mapping in permutations:
         try:
-            if set(mapping) != set(point_list) or set(mapping.values()) != set(point_list):
+            if (
+                set(mapping) != set(point_list)
+                or set(mapping.values()) != set(point_list)
+            ):
                 return False
             permutation = tuple(point_index[mapping[point]] for point in point_list)
         except (KeyError, TypeError):

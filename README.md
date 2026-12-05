@@ -1,41 +1,148 @@
 # py3k2
 
-A Python toolkit for constructing and studying locally $3K_2$ graphs, their bipartite clique graphs, and related cubic bipartite graphs.
+A pure-Python toolkit for constructing and studying locally \(3K_2\) graphs,
+their bipartite clique graphs, and related cubic bipartite graphs.
 
-The project is designed to run on ordinary Python installations, including Termux on Android. SageMath and GAP are not runtime dependencies.
-
-## Initial goals
-
-- Represent finite groups explicitly and construct Cayley graphs.
-- Recognize locally $3K_2$ graphs.
-- Construct bipartite clique graphs $BK(G)$.
-- Reconstruct locally $3K_2$ graphs from cubic bipartite graphs of girth at least 8.
-- Study graph automorphisms and regular group actions.
-- Provide reproducible examples and independently checkable certificates.
-
-## Development status
-
-Early development. The initial implementation focuses on transparent graph constructions and exact verification. More advanced finite-group and automorphism routines will be added incrementally.
+The project is designed for ordinary Python installations, including Termux
+on Android. SageMath and GAP are not runtime dependencies.
 
 ## Installation
 
-Using [uv](https://docs.astral.sh/uv/):
+### Termux
 
-```console
-uv sync
+Install Python through Termux, then create a virtual environment:
+
+~~~console
+pkg install python
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install .
+~~~
+
+### Desktop Linux
+
+With uv:
+
+~~~console
+uv sync --extra dev
 uv run pytest
-```
+~~~
 
 Or with pip:
 
-```console
+~~~console
 python -m pip install .
-```
+~~~
 
-## Dependencies
+For development, install the test and lint dependencies with:
 
-The core graph functionality uses [NetworkX](https://networkx.org/). SymPy will be an optional dependency for selected permutation-group computations. No SageMath or GAP installation is required.
+~~~console
+python -m pip install -e ".[dev]"
+~~~
+
+## Current functionality
+
+### Finite groups
+
+The module py3k2.groups provides FiniteGroup, which stores a finite group
+using an explicit multiplication table. The constructor can build the table
+from a Python operation and checks closure, identity, inverses, and
+associativity.
+
+Available constructors:
+
+- cyclic_group(n) for the additive cyclic group of order n.
+- direct_product(G, H, ...).
+- semidirect_product(N, H, action) for a specified action of H on N by
+  automorphisms.
+
+The multiplication table uses quadratic memory. Full validation checks
+associativity in cubic time, so this representation is intended for
+small and medium finite groups, not huge group databases.
+
+### Cayley graphs
+
+cayley_graph(group, generators) constructs the right Cayley graph with
+vertices the elements of the supplied group and edges from g to gs.
+For an undirected graph, the generating set must be inverse closed and must
+not contain the identity. A generating set is not required to generate the
+whole group; the resulting graph can therefore be disconnected.
+
+left_regular_action(group) returns the natural left-regular action, which
+acts by automorphisms on this right Cayley graph.
+
+### Locally 3K2 graphs and bipartite clique graphs
+
+is_locally_3k2(G) tests whether every vertex neighborhood induces exactly
+three disjoint edges.
+
+bipartite_clique_graph(G) constructs the incidence graph between the
+vertices of G and its maximal cliques. For locally 3K2 graphs, the maximal
+cliques are triangles, and this is the bipartite clique graph BK(G) used in
+the thesis.
+
+### Reconstruction
+
+reconstruct_locally_3k2_graph(B) reconstructs a locally 3K2 graph from a
+simple cubic bipartite graph of girth at least 8. It can accept an explicit
+bipartition. By default it verifies both the local property and the
+isomorphism BK(G) ≅ B.
+
+girth(B) computes the shortest cycle length, returning infinity for a
+forest. The current implementation is intended for modest graphs; its
+straightforward edge-removal/BFS method is not optimized for large censuses.
+
+### Automorphisms and regular actions
+
+automorphisms(G) iterates over graph automorphisms using NetworkX.
+is_automorphism(G, mapping) checks one proposed automorphism.
+is_regular_action(permutations, points, graph=G) verifies that a supplied
+set of permutations forms a regular subgroup of the automorphism group
+when a graph is supplied.
+
+The regular-action checker verifies the proposed permutations; it does not
+search automatically for all regular subgroups.
+
+## Example
+
+~~~python
+from py3k2 import (
+    bipartite_clique_graph,
+    cyclic_group,
+    cayley_graph,
+    is_locally_3k2,
+)
+
+C7 = cyclic_group(7)
+G = cayley_graph(C7, [1, 6])
+
+print(G.number_of_nodes(), G.number_of_edges())
+print(is_locally_3k2(G))  # False: this is a 7-cycle
+~~~
+
+A basic locally 3K2 example is the Kneser graph KG(6,2), whose vertices
+are the 2-subsets of a 6-element set, with two vertices adjacent when the
+corresponding subsets are disjoint. Its bipartite clique graph is cubic and
+has girth at least 8; it is used as a reconstruction regression test.
+
+## Development and testing
+
+The GitHub Actions workflow runs on Ubuntu for Python 3.10–3.13.
+
+~~~console
+uv sync --extra dev
+uv run pytest
+uv run ruff check .
+~~~
+
+## Scope
+
+This is an exploratory research toolkit, not a general-purpose computer
+algebra system. The initial priority is transparent constructions and
+independently checkable results, with Termux compatibility and minimal
+dependencies.
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MIT. See LICENSE.

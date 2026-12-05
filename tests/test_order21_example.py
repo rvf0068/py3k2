@@ -1,9 +1,9 @@
 from py3k2 import (
     automorphisms,
     bipartite_clique_graph,
+    find_regular_automorphism_subgroup,
     girth,
     is_locally_3k2,
-    find_regular_automorphism_subgroup,
     is_regular_action,
     thesis_order21_example,
 )

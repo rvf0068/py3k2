@@ -4,6 +4,7 @@ from py3k2 import (
     girth,
     is_locally_3k2,
     is_regular_action,
+    find_regular_automorphism_subgroup,
     thesis_order21_example,
 )
 
@@ -34,3 +35,4 @@ def test_order21_bipartite_clique_graph_is_not_cayley():
     aut_group = list(automorphisms(incidence))
     assert len(aut_group) == 42
     assert not is_regular_action(aut_group, incidence, graph=incidence)
+    assert find_regular_automorphism_subgroup(incidence) is None

@@ -10,7 +10,14 @@ from py3k2.automorphisms import (
 from py3k2.bipartite_clique import bipartite_clique_graph
 from py3k2.cayley import cayley_graph, is_generating_set, left_regular_action
 from py3k2.examples import thesis_order21_example
-from py3k2.groups import FiniteGroup, cyclic_group, direct_product, semidirect_product
+from py3k2.groups import (
+    FiniteGroup,
+    GroupConstructionLimit,
+    cyclic_group,
+    direct_product,
+    permutation_group,
+    semidirect_product,
+)
 from py3k2.local_properties import is_locally_3k2
 from py3k2.reconstruction import (
     girth,
@@ -20,6 +27,7 @@ from py3k2.reconstruction import (
 
 __all__ = [
     "FiniteGroup",
+    "GroupConstructionLimit",
     "SearchLimitExceeded",
     "automorphisms",
     "bipartite_clique_graph",
@@ -34,6 +42,7 @@ __all__ = [
     "is_locally_3k2",
     "is_regular_action",
     "left_regular_action",
+    "permutation_group",
     "reconstruct_locally_3k2_graph",
     "semidirect_product",
     "thesis_order21_example",

@@ -1,6 +1,30 @@
 """Tools for locally 3K2 graphs and related cubic bipartite graphs."""
 
+from py3k2.automorphisms import automorphisms, is_automorphism, is_regular_action
 from py3k2.bipartite_clique import bipartite_clique_graph
+from py3k2.cayley import cayley_graph, is_generating_set, left_regular_action
+from py3k2.groups import FiniteGroup, cyclic_group, direct_product, semidirect_product
 from py3k2.local_properties import is_locally_3k2
+from py3k2.reconstruction import (
+    girth,
+    is_cubic_bipartite_girth_at_least_8,
+    reconstruct_locally_3k2_graph,
+)
 
-__all__ = ["bipartite_clique_graph", "is_locally_3k2"]
+__all__ = [
+    "FiniteGroup",
+    "automorphisms",
+    "bipartite_clique_graph",
+    "cayley_graph",
+    "cyclic_group",
+    "direct_product",
+    "girth",
+    "is_automorphism",
+    "is_cubic_bipartite_girth_at_least_8",
+    "is_generating_set",
+    "is_locally_3k2",
+    "is_regular_action",
+    "left_regular_action",
+    "reconstruct_locally_3k2_graph",
+    "semidirect_product",
+]

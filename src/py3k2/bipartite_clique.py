@@ -8,21 +8,19 @@ import networkx as nx
 
 
 def bipartite_clique_graph(graph: nx.Graph) -> nx.Graph:
-    """Construct BK(G), with original vertices and maximal cliques as its parts.
+    """Construct the incidence graph of vertices and maximal cliques of G.
 
-    Vertices in the first part are tagged as ("vertex", v); vertices in the
-    second part are tagged as ("clique", i). A vertex is adjacent to a clique
-    node precisely when it belongs to that maximal clique.
-
-    The tags keep the two parts disjoint even when user vertex labels are
-    themselves tuples or strings that resemble internal labels.
+    The two parts are tagged as ("vertex", v) and ("clique", i). A vertex
+    node is adjacent to a clique node exactly when the original vertex
+    belongs to that maximal clique. For a locally 3K2 graph, all maximal
+    cliques are triangles, so this is the bipartite clique graph used in the
+    locally-3K2 setting.
     """
     if graph.is_directed() or graph.is_multigraph():
         raise TypeError("graph must be a simple undirected graph")
 
     result = nx.Graph()
     vertex_nodes: dict[Hashable, tuple[str, Hashable]] = {}
-
     for vertex in graph:
         tagged = ("vertex", vertex)
         vertex_nodes[vertex] = tagged
@@ -31,7 +29,11 @@ def bipartite_clique_graph(graph: nx.Graph) -> nx.Graph:
     cliques = list(nx.find_cliques(graph))
     for index, clique in enumerate(cliques):
         clique_node = ("clique", index)
-        result.add_node(clique_node, bipartite=1, clique=frozenset(clique))
+        result.add_node(
+            clique_node,
+            bipartite=1,
+            clique=frozenset(clique),
+        )
         result.add_edges_from((vertex_nodes[v], clique_node) for v in clique)
 
     result.graph["construction"] = "bipartite clique graph BK(G)"

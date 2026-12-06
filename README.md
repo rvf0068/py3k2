@@ -132,9 +132,10 @@ girth is at least the requested bound. It uses a decomposition into three
 perfect matchings, fixing one matching to the identity and encoding the
 other two by permutations.
 
-The generator is exhaustive for labelled bipartite graphs, but a graph may
-occur more than once through different choices of the fixed perfect
-matching. Set `up_to_isomorphism=True` to suppress isomorphic outputs;
+Every bipartite isomorphism type is represented after relabelling a chosen
+perfect matching to the identity. Different choices of matching can produce
+different labelled outputs for the same isomorphism type. Set
+`up_to_isomorphism=True` to suppress isomorphic outputs;
 this uses pairwise NetworkX isomorphism tests and can be very expensive.
 Set `max_candidates` to bound the number of permutation pairs examined.
 If that limit is reached, `EnumerationLimitExceeded` is raised rather than

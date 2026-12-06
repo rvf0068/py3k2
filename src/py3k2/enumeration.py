@@ -44,9 +44,10 @@ def generate_cubic_bipartite_graphs(
     neither overlaps the fixed matching; pointwise inequality ensures the
     other two are edge-disjoint.
 
-    This is exhaustive for labelled bipartite graphs, but may generate the
-    same labelled graph more than once via different choices of its fixed
-    perfect matching. Swapping sigma and tau is suppressed.
+    Every bipartite isomorphism type occurs: choose a perfect matching and
+    relabel the right part so that it becomes the identity matching. Different
+    choices can yield different labelled outputs for the same isomorphism
+    type. Swapping sigma and tau is suppressed.
 
     Optional isomorphism reduction compares each accepted graph against all
     previously yielded representatives. This is exact but expensive.

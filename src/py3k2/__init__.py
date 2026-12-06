@@ -10,7 +10,10 @@ from py3k2.automorphisms import (
 from py3k2.bipartite_clique import bipartite_clique_graph
 from py3k2.cayley import cayley_graph, is_generating_set, left_regular_action
 from py3k2.examples import thesis_order21_example
-from py3k2.enumeration import EnumerationLimitExceeded, generate_cubic_bipartite_graphs
+from py3k2.enumeration import (
+    EnumerationLimitExceeded,
+    generate_cubic_bipartite_graphs,
+)
 from py3k2.groups import (
     FiniteGroup,
     GroupConstructionLimit,

@@ -124,6 +124,37 @@ girth(B) computes the shortest cycle length, returning infinity for a
 forest. The current implementation is intended for modest graphs; its
 straightforward edge-removal/BFS method is not optimized for large censuses.
 
+### Enumeration of cubic bipartite graphs
+
+`generate_cubic_bipartite_graphs(n, min_girth=8)` generates simple cubic
+bipartite graphs with (n) vertices in each part, retaining those whose
+girth is at least the requested bound. It uses a decomposition into three
+perfect matchings, fixing one matching to the identity and encoding the
+other two by permutations.
+
+The generator is exhaustive for labelled bipartite graphs, but a graph may
+occur more than once through different choices of the fixed perfect
+matching. Set `up_to_isomorphism=True` to suppress isomorphic outputs;
+this uses pairwise NetworkX isomorphism tests and can be very expensive.
+Set `max_candidates` to bound the number of permutation pairs examined.
+If that limit is reached, `EnumerationLimitExceeded` is raised rather than
+silently presenting a partial result as complete.
+
+This is a transparent initial implementation with a search space on the
+order of ((n!)^2). It is suitable for small experiments and validation,
+not yet a practical generator for the 30-vertex smallest cubic bipartite
+graph of girth 8. A more advanced canonical-augmentation algorithm will
+be needed for that scale.
+
+Example:
+
+~~~python
+from py3k2 import generate_cubic_bipartite_graphs
+
+for B in generate_cubic_bipartite_graphs(3, min_girth=4):
+    print(B.number_of_nodes(), B.number_of_edges())
+~~~
+
 ### Automorphisms and regular actions
 
 automorphisms(G) iterates over graph automorphisms using NetworkX.

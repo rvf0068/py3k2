@@ -135,12 +135,19 @@ i in that permutation.
 
 The implementation uses equitable color refinement and exact
 individualization/refinement search, with a shortcut for true-twin classes.
-It uses only Python and NetworkX. This is a correctness-oriented foundation
-for canonical augmentation, not a claim that the current implementation is
-competitive with nauty or bliss on every graph. The search can be
-exponential; set `max_search_nodes` to impose a hard budget. Exceeding the
-budget raises `CanonicalSearchLimit` instead of returning a partial or
-approximate canonical form.
+The returned code is the lexicographically least adjacency certificate among
+the leaves reached by this deterministic, ordered refinement search. It is
+an exact side-preserving isomorphism invariant, but it is **not necessarily
+the absolute minimum adjacency code over all side-preserving vertex
+permutations**: the refinement process canonically orders its cells, and the
+search does not arbitrarily permute those cells.
+
+The implementation uses only Python and NetworkX. This is a
+correctness-oriented foundation for canonical augmentation, not a claim that
+the current implementation is competitive with nauty or bliss on every
+graph. The search can be exponential; set `max_search_nodes` to impose a
+hard budget. Exceeding the budget raises `CanonicalSearchLimit` instead of
+returning a partial or approximate canonical form.
 
 ### Enumeration of cubic bipartite graphs
 

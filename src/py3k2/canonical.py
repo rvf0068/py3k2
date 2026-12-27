@@ -13,7 +13,12 @@ class CanonicalSearchLimit(RuntimeError):
 
 @dataclass(frozen=True)
 class CanonicalLabel:
-    """Exact side-preserving canonical form and generators of its automorphisms.
+    """Side-preserving canonical certificate and automorphism generators.
+
+    ``code`` is the certificate selected from the leaves of the deterministic
+    ordered refinement/individualization search. It is invariant under
+    side-preserving relabeling, but is not necessarily the lexicographic
+    minimum over every possible permutation of the vertices.
 
     input_order records the node order used to index permutations.
     order[i] is the original graph vertex placed at canonical position i.
@@ -66,7 +71,14 @@ def canonical_label(
     *,
     max_search_nodes: int | None = None,
 ) -> CanonicalLabel:
-    """Compute an exact canonical labeling under bipartition-preserving isomorphism.
+    """Compute a canonical labeling under bipartition-preserving isomorphism.
+
+    The code is the lexicographically least adjacency certificate among the
+    leaves reached by the deterministic ordered refinement/individualization
+    search. It is an exact isomorphism invariant, but not necessarily the
+    absolute minimum adjacency code over all side-preserving vertex orders:
+    refinement canonically orders its cells and the search does not permute
+    those cells arbitrarily.
 
     The implementation uses equitable color refinement followed by exact
     individualization/refinement search. It also returns generators for the

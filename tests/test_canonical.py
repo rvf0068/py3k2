@@ -54,6 +54,18 @@ def _brute_side_preserving_automorphisms(graph, left, right):
     return result
 
 
+def _three_by_three_graph(mask):
+    left = [("L", i) for i in range(3)]
+    right = [("R", i) for i in range(3)]
+    graph = nx.Graph()
+    graph.add_nodes_from(left + right)
+    for i in range(3):
+        for j in range(3):
+            if mask & (1 << (3 * i + j)):
+                graph.add_edge(left[i], right[j])
+    return graph, left, right
+
+
 def test_canonical_code_is_invariant_under_part_preserving_relabeling():
     graph, left, right = _cycle_bipartite(4)
     left_permutation = [2, 0, 3, 1]
@@ -77,14 +89,7 @@ def test_canonical_code_is_invariant_under_part_preserving_relabeling():
 def test_canonical_codes_separate_all_nonisomorphic_three_by_three_graphs():
     codes = {}
     for mask in range(1 << 9):
-        left = [("L", i) for i in range(3)]
-        right = [("R", i) for i in range(3)]
-        graph = nx.Graph()
-        graph.add_nodes_from(left + right)
-        for i in range(3):
-            for j in range(3):
-                if mask & (1 << (3 * i + j)):
-                    graph.add_edge(left[i], right[j])
+        graph, left, right = _three_by_three_graph(mask)
         code = canonical_label(graph, (left, right)).code
         if code in codes:
             assert nx.is_isomorphic(graph, codes[code])
@@ -103,6 +108,17 @@ def test_generators_generate_the_full_side_preserving_automorphism_group():
     expected = _brute_side_preserving_automorphisms(graph, left, right)
 
     assert generated == expected
+
+
+def test_automorphism_generators_are_complete_for_all_three_by_three_graphs():
+    for mask in range(1 << 9):
+        graph, left, right = _three_by_three_graph(mask)
+        result = canonical_label(graph, (left, right))
+        generated = _generated_group(
+            result.automorphism_generators, len(result.input_order)
+        )
+        expected = _brute_side_preserving_automorphisms(graph, left, right)
+        assert generated == expected, f"incorrect automorphism generators: mask={mask}"
 
 
 def test_true_twin_pruning_handles_large_isolated_vertex_classes():

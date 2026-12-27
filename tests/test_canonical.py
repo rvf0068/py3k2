@@ -66,6 +66,22 @@ def _three_by_three_graph(mask):
     return graph, left, right
 
 
+def _minimum_side_preserving_code(graph, left, right):
+    """Brute-force minimum adjacency code for small bipartite graphs."""
+    best = None
+    for left_order in itertools.permutations(left):
+        for right_order in itertools.permutations(right):
+            order = left_order + right_order
+            code = (len(left),) + tuple(
+                int(graph.has_edge(order[i], order[j]))
+                for i in range(len(order))
+                for j in range(i + 1, len(order))
+            )
+            if best is None or code < best:
+                best = code
+    return best
+
+
 def test_canonical_code_is_invariant_under_part_preserving_relabeling():
     graph, left, right = _cycle_bipartite(4)
     left_permutation = [2, 0, 3, 1]
@@ -84,6 +100,25 @@ def test_canonical_code_is_invariant_under_part_preserving_relabeling():
     assert original.code == transformed.code
     assert set(original.order[:4]) == set(left)
     assert set(original.order[4:]) == set(right)
+
+
+
+def test_canonical_code_matches_exhaustive_minimum_for_review_counterexample():
+    # Copilot's 4+4 example: compare against all 4!^2 side-preserving orders.
+    n = 4
+    mask = 17611
+    left = [("L", i) for i in range(n)]
+    right = [("R", i) for i in range(n)]
+    graph = nx.Graph()
+    graph.add_nodes_from(left + right)
+    for i in range(n):
+        for j in range(n):
+            if mask & (1 << (n * i + j)):
+                graph.add_edge(left[i], right[j])
+
+    result = canonical_label(graph, (left, right))
+
+    assert result.code == _minimum_side_preserving_code(graph, left, right)
 
 
 def test_canonical_codes_separate_all_nonisomorphic_three_by_three_graphs():

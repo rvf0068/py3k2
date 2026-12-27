@@ -196,7 +196,10 @@ def canonical_label(
             else:
                 branch_representatives.append((child_code, child_order))
 
-            if best_code is None or child_code < best_code:
+            # The fixed-position prefix is only an internal stabilizer key.
+            # Canonical order selection must minimize the adjacency code itself.
+            # Keep the full key above for branch-equivalence/automorphism checks.
+            if best_code is None or child_code[1] < best_code[1]:
                 best_code, best_order = child_code, child_order
             if generators:
                 covered.update(_orbit(vertex, generators, n))

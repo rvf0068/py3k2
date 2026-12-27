@@ -160,3 +160,15 @@ def test_generic_partial_state_budget_is_explicit():
                 5, min_girth=4, max_states=1
             )
         )
+
+@pytest.mark.parametrize("n", [14, 15, 5])
+@pytest.mark.parametrize("invalid", [0, -1, True, 1.5])
+def test_canonical_search_budget_is_validated_on_every_search_path(n, invalid):
+    with pytest.raises(ValueError, match="max_canonical_search_nodes"):
+        list(
+            generate_cubic_bipartite_graphs_canonical(
+                n,
+                min_girth=8 if n in (14, 15) else 4,
+                max_canonical_search_nodes=invalid,
+            )
+        )

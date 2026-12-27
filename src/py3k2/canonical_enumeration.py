@@ -353,6 +353,15 @@ def generate_cubic_bipartite_graphs_canonical(
     ):
         raise ValueError("max_states must be a positive integer or None")
 
+    if max_canonical_search_nodes is not None and (
+        not isinstance(max_canonical_search_nodes, int)
+        or isinstance(max_canonical_search_nodes, bool)
+        or max_canonical_search_nodes < 1
+    ):
+        raise ValueError(
+            "max_canonical_search_nodes must be a positive integer or None"
+        )
+
     even_girth = min_girth + (min_girth % 2)
     moore_part_size = (1 << (even_girth // 2)) - 1
     if n < moore_part_size:

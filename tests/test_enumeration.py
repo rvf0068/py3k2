@@ -25,5 +25,7 @@ def test_generator_limit_is_explicit():
 
 
 def test_isomorphism_reduction_for_k33():
-    graphs = list(generate_cubic_bipartite_graphs(3, min_girth=4, up_to_isomorphism=True))
+    graphs = list(
+        generate_cubic_bipartite_graphs(3, min_girth=4, up_to_isomorphism=True)
+    )
     assert len(graphs) == 1

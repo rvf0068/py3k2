@@ -109,8 +109,8 @@ def test_full_automorphism_group_includes_bipartition_exchange():
 
 def test_part_swap_canonicalization_rejects_disconnected_graphs():
     graph = nx.Graph()
-    graph.add_edges_from((("x", 0), ("y", 0)))
-    graph.add_edges_from((("x", 1), ("y", 1)))
+    graph.add_edge(("x", 0), ("y", 0))
+    graph.add_edge(("x", 1), ("y", 1))
     with pytest.raises(ValueError, match="connected"):
         canonical_label(
             graph,

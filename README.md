@@ -249,7 +249,7 @@ has girth at least 8; it is used as a reconstruction regression test.
 ### Reproducible order-21 example
 
 The function `thesis_order21_example()` constructs the nonabelian
-\(C_7 \\rtimes C_3\), the six-element generating set from the thesis, and
+\(C_7 \rtimes C_3\), the six-element generating set from the thesis, and
 its locally \(3K_2\) Cayley graph. A regression test constructs its
 42-vertex bipartite clique graph and exhaustively enumerates its
 automorphisms. The automorphism group has order 42 but is not transitive,

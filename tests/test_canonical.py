@@ -66,6 +66,22 @@ def _three_by_three_graph(mask):
     return graph, left, right
 
 
+def _minimum_side_preserving_code(graph, left, right):
+    """Brute-force minimum adjacency code for small bipartite graphs."""
+    best = None
+    for left_order in itertools.permutations(left):
+        for right_order in itertools.permutations(right):
+            order = left_order + right_order
+            code = (len(left),) + tuple(
+                int(graph.has_edge(order[i], order[j]))
+                for i in range(len(order))
+                for j in range(i + 1, len(order))
+            )
+            if best is None or code < best:
+                best = code
+    return best
+
+
 def test_canonical_code_is_invariant_under_part_preserving_relabeling():
     graph, left, right = _cycle_bipartite(4)
     left_permutation = [2, 0, 3, 1]

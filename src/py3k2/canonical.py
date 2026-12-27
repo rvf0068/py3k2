@@ -15,15 +15,15 @@ class CanonicalSearchLimit(RuntimeError):
 class CanonicalLabel:
     """Canonical bipartite certificate and automorphism generators.
 
-``code`` is selected from leaves of the deterministic ordered
-refinement/individualization search. It is an exact side-preserving
-isomorphism invariant, but not necessarily the absolute minimum adjacency
-code over all side-preserving vertex permutations.
+    ``code`` is selected from leaves of the deterministic ordered
+    refinement/individualization search. It is an exact side-preserving
+    isomorphism invariant, but not necessarily the absolute minimum adjacency
+    code over all side-preserving vertex permutations.
 
-input_order records the node order used to index permutations.
-order[i] is the original graph vertex placed at canonical position i.
-Each automorphism generator maps input indices to input indices.
-"""
+    input_order records the node order used to index permutations.
+    order[i] is the original graph vertex placed at canonical position i.
+    Each automorphism generator maps input indices to input indices.
+    """
 
     code: tuple[int, ...]
     input_order: tuple[Hashable, ...]

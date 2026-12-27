@@ -124,6 +124,31 @@ girth(B) computes the shortest cycle length, returning infinity for a
 forest. The current implementation is intended for modest graphs; its
 straightforward edge-removal/BFS method is not optimized for large censuses.
 
+### Exact bipartite canonical labeling
+
+`canonical_label(B, (X, Y))` computes an exact canonical form under
+isomorphisms preserving the supplied bipartition. It returns a CanonicalLabel
+with the canonical vertex order, the input node order, and generators for
+the full side-preserving automorphism group. Each generator is a permutation
+of indices into `input_order`; its image of index i is the index at position
+i in that permutation.
+
+The implementation uses equitable color refinement and exact
+individualization/refinement search, with a shortcut for true-twin classes.
+The returned code is the lexicographically least adjacency certificate among
+the leaves reached by this deterministic, ordered refinement search. It is
+an exact side-preserving isomorphism invariant, but it is **not necessarily
+the absolute minimum adjacency code over all side-preserving vertex
+permutations**: the refinement process canonically orders its cells, and the
+search does not arbitrarily permute those cells.
+
+The implementation uses only Python and NetworkX. This is a
+correctness-oriented foundation for canonical augmentation, not a claim that
+the current implementation is competitive with nauty or bliss on every
+graph. The search can be exponential; set `max_search_nodes` to impose a
+hard budget. Exceeding the budget raises `CanonicalSearchLimit` instead of
+returning a partial or approximate canonical form.
+
 ### Enumeration of cubic bipartite graphs
 
 `generate_cubic_bipartite_graphs(n, min_girth=8)` generates simple cubic
@@ -141,11 +166,11 @@ Set `max_candidates` to bound the number of permutation pairs examined.
 If that limit is reached, `EnumerationLimitExceeded` is raised rather than
 silently presenting a partial result as complete.
 
-This is a transparent initial implementation with a search space on the
-order of ((n!)^2). It is suitable for small experiments and validation,
-not yet a practical generator for the 30-vertex smallest cubic bipartite
-graph of girth 8. A more advanced canonical-augmentation algorithm will
-be needed for that scale.
+This initial generator still has a search space on the order of
+((n!)^2). The exact canonical-labeling engine above is the first step toward
+replacing it with canonical augmentation; that replacement is not yet part
+of this release and the current generator is not practical for the order-30
+census.
 
 Example:
 
@@ -166,8 +191,8 @@ when a graph is supplied.
 
 The regular-action checker verifies the proposed permutations.
 
-`find_regular_automorphism_subgroup(G)` performs an exhaustive search for
-a regular subgroup of the automorphism group. It enumerates graph
+`find_regular_automorphism_subgroup(G)` performs an exhaustive search for a
+regular subgroup of the automorphism group. It enumerates graph
 automorphisms and explores semiregular subgroups, with configurable limits
 on the number of automorphisms and subgroups. If a limit is exceeded, it
 raises `SearchLimitExceeded`; it does not silently report a negative result.
@@ -201,7 +226,7 @@ has girth at least 8; it is used as a reconstruction regression test.
 
 ### Reproducible order-21 example
 
-The function `thesis_order21_example()` constructs the nonabelian group
+The function `thesis_order21_example()` constructs the nonabelian
 \(C_7 \rtimes C_3\), the six-element generating set from the thesis, and
 its locally \(3K_2\) Cayley graph. A regression test constructs its
 42-vertex bipartite clique graph and exhaustively enumerates its

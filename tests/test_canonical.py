@@ -102,7 +102,6 @@ def test_canonical_code_is_invariant_under_part_preserving_relabeling():
     assert set(original.order[4:]) == set(right)
 
 
-
 def test_refinement_code_is_invariant_for_review_counterexample():
     # Copilot's 4+4 example where ordered refinement cells do not yield
     # the absolute minimum over all 4!^2 side-preserving vertex orders.

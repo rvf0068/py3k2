@@ -149,6 +149,8 @@ graph. The search can be exponential; set `max_search_nodes` to impose a
 hard budget. Exceeding the budget raises `CanonicalSearchLimit` instead of
 returning a partial or approximate canonical form.
 
+Pass `allow_part_swap=True` to identify connected bipartite graphs up to exchange of their two parts. In this mode the returned generators span the full (uncolored) graph automorphism group, including part exchange; the canonical-search node budget is shared by the two orientation searches.
+
 ### Enumeration of cubic bipartite graphs
 
 `generate_cubic_bipartite_graphs(n, min_girth=8)` generates simple cubic
@@ -166,11 +168,31 @@ Set `max_candidates` to bound the number of permutation pairs examined.
 If that limit is reached, `EnumerationLimitExceeded` is raised rather than
 silently presenting a partial result as complete.
 
-This initial generator still has a search space on the order of
-((n!)^2). The exact canonical-labeling engine above is the first step toward
-replacing it with canonical augmentation; that replacement is not yet part
-of this release and the current generator is not practical for the order-30
-census.
+The original generator is retained as a transparent reference implementation.
+Its search space is on the order of ((n!)^2), so it is not suitable for the
+order-30 problem.
+
+The new
+`generate_cubic_bipartite_graphs_canonical(n, min_girth=8)` generator uses
+canonical construction paths for connected graphs. It starts from K2 and
+adds either an admissible edge or a leaf. Candidate extensions are reduced
+under the full automorphism group, and each child is accepted only when its
+new edge lies in a uniquely selected canonical orbit of deletions that keep
+the parent connected. A hard `max_states` limit raises
+`EnumerationLimitExceeded` rather than silently returning a partial census.
+This generator is intended for connected graphs; at the order-30, girth-8
+threshold every graph is necessarily connected.
+
+The first possible order for a cubic bipartite graph of girth at least 8 is
+30 vertices (15 in each part), by the bipartite Moore bound. At this equality
+case the implementation uses the resulting edge-rooted Moore tree to reduce
+the problem to completions of its 16 outer vertices. It checks 5,664
+structurally admissible completions; 16 have girth at least 8 and exact
+canonical labeling identifies one isomorphism class, the Tutte-Coxeter graph.
+This gives a complete order-30 census, not merely a sample. The general
+canonical construction-path search is available for other connected
+parameter values, but its performance at larger orders still needs
+benchmarking.
 
 Example:
 

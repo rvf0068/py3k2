@@ -13,12 +13,12 @@ class CanonicalSearchLimit(RuntimeError):
 
 @dataclass(frozen=True)
 class CanonicalLabel:
-    """Side-preserving canonical certificate and automorphism generators.
+    """Canonical bipartite certificate and automorphism generators.
 
-    ``code`` is the certificate selected from the leaves of the deterministic
-    ordered refinement/individualization search. It is invariant under
-    side-preserving relabeling, but is not necessarily the lexicographic
-    minimum over every possible permutation of the vertices.
+    ``code`` is selected from leaves of the deterministic ordered
+    refinement/individualization search. It is an exact side-preserving
+    isomorphism invariant, but not necessarily the absolute minimum adjacency
+    code over all side-preserving vertex permutations.
 
     input_order records the node order used to index permutations.
     order[i] is the original graph vertex placed at canonical position i.
@@ -65,20 +65,13 @@ def _orbit(seed, generators, degree):
     return seen
 
 
-def canonical_label(
+def _canonical_label_side_preserving(
     graph: nx.Graph,
     parts: tuple[Iterable[Hashable], Iterable[Hashable]],
     *,
     max_search_nodes: int | None = None,
 ) -> CanonicalLabel:
-    """Compute a canonical labeling under bipartition-preserving isomorphism.
-
-    The code is the lexicographically least adjacency certificate among the
-    leaves reached by the deterministic ordered refinement/individualization
-    search. It is an exact isomorphism invariant, but not necessarily the
-    absolute minimum adjacency code over all side-preserving vertex orders:
-    refinement canonically orders its cells and the search does not permute
-    those cells arbitrarily.
+    """Compute an exact canonical labeling under bipartition-preserving isomorphism.
 
     The implementation uses equitable color refinement followed by exact
     individualization/refinement search. It also returns generators for the
@@ -208,9 +201,6 @@ def canonical_label(
             else:
                 branch_representatives.append((child_code, child_order))
 
-            # The fixed-position prefix is only an internal stabilizer key.
-            # Canonical order selection must minimize the adjacency code itself.
-            # Keep the full key above for branch-equivalence/automorphism checks.
             if best_code is None or child_code[1] < best_code[1]:
                 best_code, best_order = child_code, child_order
             if generators:
@@ -233,4 +223,66 @@ def canonical_label(
         order=tuple(nodes[i] for i in order),
         automorphism_generators=tuple(generators),
         search_nodes=search_nodes,
+    )
+
+
+def canonical_label(
+    graph: nx.Graph,
+    parts: tuple[Iterable[Hashable], Iterable[Hashable]],
+    *,
+    max_search_nodes: int | None = None,
+    allow_part_swap: bool = False,
+) -> CanonicalLabel:
+    """Compute an exact canonical labeling of a bipartite graph.
+
+    The side-preserving code is the least adjacency certificate among
+    leaves reached by the deterministic ordered refinement/individualization
+    search. It is an exact isomorphism invariant, but not necessarily the
+    absolute minimum adjacency code over all side-preserving vertex
+    permutations: refinement canonically orders its cells, and the search
+    does not permute those cells.
+
+    By default, isomorphisms must preserve the supplied parts. If
+    allow_part_swap is true, the graph must be connected (or empty), and
+    isomorphisms may also exchange the two parts. In that mode the returned
+    generators span the full uncolored automorphism group. The node budget is
+    shared by the two orientation searches.
+    """
+    left, right = tuple(parts[0]), tuple(parts[1])
+    first = _canonical_label_side_preserving(
+        graph, (left, right), max_search_nodes=max_search_nodes
+    )
+    if not allow_part_swap:
+        return first
+    if graph.number_of_nodes() and not nx.is_connected(graph):
+        raise ValueError(
+            "allow_part_swap=True requires a connected graph; "
+            "component-wise part flips need separate treatment"
+        )
+
+    remaining = None
+    if max_search_nodes is not None:
+        remaining = max_search_nodes - first.search_nodes
+        if remaining < 1:
+            raise CanonicalSearchLimit(
+                f"canonical labeling exceeded {max_search_nodes} search nodes"
+            )
+    second = _canonical_label_side_preserving(
+        graph, (right, left), max_search_nodes=remaining
+    )
+    chosen = first if first.code <= second.code else second
+    generators = list(first.automorphism_generators)
+    generators.extend(second.automorphism_generators)
+    if first.code == second.code:
+        index = {vertex: i for i, vertex in enumerate(first.input_order)}
+        permutation = [0] * len(first.input_order)
+        for source, target in zip(first.order, second.order, strict=True):
+            permutation[index[source]] = index[target]
+        generators.append(tuple(permutation))
+    return CanonicalLabel(
+        code=chosen.code,
+        input_order=first.input_order,
+        order=chosen.order,
+        automorphism_generators=tuple(dict.fromkeys(generators)),
+        search_nodes=first.search_nodes + second.search_nodes,
     )

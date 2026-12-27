@@ -189,7 +189,7 @@ def canonical_label(
                     # Mapping child_order positionwise to previous_order is an
                     # automorphism fixing the earlier individualized vertices.
                     permutation = [0] * n
-                    for source, target in zip(child_order, previous_order):
+                    for source, target in zip(child_order, previous_order, strict=True):
                         permutation[source] = target
                     generators.append(tuple(permutation))
                     break

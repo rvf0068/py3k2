@@ -9,6 +9,7 @@ from py3k2.automorphisms import (
 )
 from py3k2.bipartite_clique import bipartite_clique_graph
 from py3k2.canonical import CanonicalLabel, CanonicalSearchLimit, canonical_label
+from py3k2.canonical_enumeration import generate_cubic_bipartite_graphs_canonical
 from py3k2.cayley import cayley_graph, is_generating_set, left_regular_action
 from py3k2.enumeration import (
     EnumerationLimitExceeded,
@@ -45,6 +46,7 @@ __all__ = [
     "direct_product",
     "find_regular_automorphism_subgroup",
     "generate_cubic_bipartite_graphs",
+    "generate_cubic_bipartite_graphs_canonical",
     "girth",
     "is_automorphism",
     "is_cubic_bipartite_girth_at_least_8",

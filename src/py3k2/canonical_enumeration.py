@@ -6,7 +6,7 @@ from itertools import combinations, permutations
 
 import networkx as nx
 
-from py3k2.canonical import CanonicalSearchLimit, canonical_label
+from py3k2.canonical import canonical_label
 from py3k2.enumeration import EnumerationLimitExceeded
 
 

@@ -8,6 +8,7 @@ from py3k2.automorphisms import (
     is_regular_action,
 )
 from py3k2.bipartite_clique import bipartite_clique_graph
+from py3k2.canonical import CanonicalLabel, CanonicalSearchLimit, canonical_label
 from py3k2.cayley import cayley_graph, is_generating_set, left_regular_action
 from py3k2.enumeration import (
     EnumerationLimitExceeded,
@@ -30,12 +31,15 @@ from py3k2.reconstruction import (
 )
 
 __all__ = [
+    "CanonicalLabel",
+    "CanonicalSearchLimit",
     "EnumerationLimitExceeded",
     "FiniteGroup",
     "GroupConstructionLimit",
     "SearchLimitExceeded",
     "automorphisms",
     "bipartite_clique_graph",
+    "canonical_label",
     "cayley_graph",
     "cyclic_group",
     "direct_product",

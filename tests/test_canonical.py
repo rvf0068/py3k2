@@ -44,7 +44,7 @@ def _brute_side_preserving_automorphisms(graph, left, right):
     result = set()
     for left_perm in itertools.permutations(left):
         for right_perm in itertools.permutations(right):
-            mapping = dict(zip(left + right, left_perm + right_perm))
+            mapping = dict(zip(left + right, left_perm + right_perm, strict=True))
             permutation = tuple(index[mapping[v]] for v in nodes)
             image_edges = {
                 tuple(sorted((permutation[i], permutation[j]))) for i, j in edges

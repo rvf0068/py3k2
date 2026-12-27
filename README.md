@@ -1,6 +1,6 @@
 # py3k2
 
-A pure-Python toolkit for constructing and studying locally \\(3K_2\\) graphs,
+A pure-Python toolkit for constructing and studying locally \(3K_2\) graphs,
 their bipartite clique graphs, and related cubic bipartite graphs.
 
 The project is designed for ordinary Python installations, including Termux
@@ -135,12 +135,21 @@ i in that permutation.
 
 The implementation uses equitable color refinement and exact
 individualization/refinement search, with a shortcut for true-twin classes.
-It uses only Python and NetworkX. This is a correctness-oriented foundation
-for canonical augmentation, not a claim that the current implementation is
-competitive with nauty or bliss on every graph. The search can be
-exponential; set `max_search_nodes` to impose a hard budget. Exceeding the
-budget raises `CanonicalSearchLimit` instead of returning a partial or
-approximate canonical form.
+The returned code is the lexicographically least adjacency certificate among
+the leaves reached by this deterministic, ordered refinement search. It is
+an exact side-preserving isomorphism invariant, but it is **not necessarily
+the absolute minimum adjacency code over all side-preserving vertex
+permutations**: the refinement process canonically orders its cells, and the
+search does not arbitrarily permute those cells.
+
+The implementation uses only Python and NetworkX. This is a
+correctness-oriented foundation for canonical augmentation, not a claim that
+the current implementation is competitive with nauty or bliss on every
+graph. The search can be exponential; set `max_search_nodes` to impose a
+hard budget. Exceeding the budget raises `CanonicalSearchLimit` instead of
+returning a partial or approximate canonical form.
+
+Pass `allow_part_swap=True` to identify connected bipartite graphs up to exchange of their two parts. In this mode the returned generators span the full (uncolored) graph automorphism group, including part exchange; the canonical-search node budget is shared by the two orientation searches.
 
 ### Enumeration of cubic bipartite graphs
 
@@ -240,8 +249,8 @@ has girth at least 8; it is used as a reconstruction regression test.
 ### Reproducible order-21 example
 
 The function `thesis_order21_example()` constructs the nonabelian
-\\(C_7 \\rtimes C_3\\), the six-element generating set from the thesis, and
-its locally \\(3K_2\\) Cayley graph. A regression test constructs its
+\(C_7 \\rtimes C_3\), the six-element generating set from the thesis, and
+its locally \(3K_2\) Cayley graph. A regression test constructs its
 42-vertex bipartite clique graph and exhaustively enumerates its
 automorphisms. The automorphism group has order 42 but is not transitive,
 so it cannot be a regular group of order 42; hence the bipartite clique

@@ -13,12 +13,17 @@ class CanonicalSearchLimit(RuntimeError):
 
 @dataclass(frozen=True)
 class CanonicalLabel:
-    """Exact side-preserving canonical form and generators of its automorphisms.
+    """Canonical bipartite certificate and automorphism generators.
 
-    input_order records the node order used to index permutations.
-    order[i] is the original graph vertex placed at canonical position i.
-    Each automorphism generator maps input indices to input indices.
-    """
+``code`` is selected from leaves of the deterministic ordered
+refinement/individualization search. It is an exact side-preserving
+isomorphism invariant, but not necessarily the absolute minimum adjacency
+code over all side-preserving vertex permutations.
+
+input_order records the node order used to index permutations.
+order[i] is the original graph vertex placed at canonical position i.
+Each automorphism generator maps input indices to input indices.
+"""
 
     code: tuple[int, ...]
     input_order: tuple[Hashable, ...]
@@ -196,7 +201,7 @@ def _canonical_label_side_preserving(
             else:
                 branch_representatives.append((child_code, child_order))
 
-            if best_code is None or child_code < best_code:
+            if best_code is None or child_code[1] < best_code[1]:
                 best_code, best_order = child_code, child_order
             if generators:
                 covered.update(_orbit(vertex, generators, n))
@@ -229,6 +234,13 @@ def canonical_label(
     allow_part_swap: bool = False,
 ) -> CanonicalLabel:
     """Compute an exact canonical labeling of a bipartite graph.
+
+    The side-preserving code is the least adjacency certificate among
+    leaves reached by the deterministic ordered refinement/individualization
+    search. It is an exact isomorphism invariant, but not necessarily the
+    absolute minimum adjacency code over all side-preserving vertex
+    permutations: refinement canonically orders its cells, and the search
+    does not permute those cells.
 
     By default, isomorphisms must preserve the supplied parts. If
     allow_part_swap is true, the graph must be connected (or empty), and

@@ -86,17 +86,65 @@ def test_canonical_code_is_invariant_under_part_preserving_relabeling():
     assert set(original.order[4:]) == set(right)
 
 
-def test_canonical_codes_separate_all_nonisomorphic_three_by_three_graphs():
-    codes = {}
+def test_refinement_code_is_invariant_for_review_counterexample():
+    # Copilot's 4+4 example where ordered refinement cells do not yield
+    # the absolute minimum over all 4!^2 side-preserving vertex orders.
+    left = [("L", i) for i in range(4)]
+    right = [("R", i) for i in range(4)]
+    graph = nx.Graph()
+    graph.add_nodes_from(left + right)
+    graph.add_edges_from(
+        [
+            (left[0], right[0]),
+            (left[0], right[1]),
+            (left[0], right[3]),
+            *((left[1], vertex) for vertex in right),
+            (left[2], right[0]),
+            (left[2], right[3]),
+            (left[3], right[2]),
+        ]
+    )
+
+    expected = canonical_label(graph, (left, right)).code
+    relabelings = [
+        ([2, 0, 3, 1], [1, 3, 0, 2]),
+        ([1, 3, 0, 2], [2, 0, 3, 1]),
+        ([3, 2, 1, 0], [1, 0, 3, 2]),
+    ]
+    for left_permutation, right_permutation in relabelings:
+        mapping = {
+            **{left[i]: ("L", left_permutation[i]) for i in range(4)},
+            **{right[i]: ("R", right_permutation[i]) for i in range(4)},
+        }
+        relabeled = nx.relabel_nodes(graph, mapping)
+        other_left = [("L", i) for i in range(4)]
+        other_right = [("R", i) for i in range(4)]
+        assert canonical_label(relabeled, (other_left, other_right)).code == expected
+
+
+def test_canonical_codes_separate_all_side_preserving_three_by_three_classes():
+    # Use an independent brute-force side-preserving code as the reference
+    # equivalence relation. Unrestricted nx.is_isomorphic would also identify
+    # graphs related only by exchanging the two bipartition classes.
+    reference_to_canonical = {}
+    canonical_to_reference = {}
     for mask in range(1 << 9):
         graph, left, right = _three_by_three_graph(mask)
+        reference = _minimum_side_preserving_code(graph, left, right)
         code = canonical_label(graph, (left, right)).code
-        if code in codes:
-            assert nx.is_isomorphic(graph, codes[code])
-        else:
-            codes[code] = graph
 
-    assert len(codes) == 36
+        if reference in reference_to_canonical:
+            assert reference_to_canonical[reference] == code
+        else:
+            reference_to_canonical[reference] = code
+
+        if code in canonical_to_reference:
+            assert canonical_to_reference[code] == reference
+        else:
+            canonical_to_reference[code] = reference
+
+    assert len(reference_to_canonical) == 36
+    assert len(canonical_to_reference) == 36
 
 
 def test_generators_generate_the_full_side_preserving_automorphism_group():

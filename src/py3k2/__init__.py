@@ -31,6 +31,7 @@ from py3k2.reconstruction import (
     is_cubic_bipartite_girth_at_least_8,
     reconstruct_locally_3k2_graph,
 )
+from py3k2.sympy_adapter import GroupEnumerationLimit, SymPyPermutationGroup
 
 __all__ = [
     "CanonicalLabel",
@@ -38,8 +39,10 @@ __all__ = [
     "EnumerationLimitExceeded",
     "FiniteGroup",
     "GroupConstructionLimit",
+    "GroupEnumerationLimit",
     "GroupProtocol",
     "SearchLimitExceeded",
+    "SymPyPermutationGroup",
     "automorphisms",
     "bipartite_clique_graph",
     "canonical_label",

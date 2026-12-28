@@ -42,7 +42,9 @@ class GroupProtocol(Protocol[Element]):
         """Return the two-sided inverse of element."""
 
 
-def generates_group(group: GroupProtocol[Element], generators: Iterable[Element]) -> bool:
+def generates_group(
+    group: GroupProtocol[Element], generators: Iterable[Element]
+) -> bool:
     """Return whether generators generate the group.
 
     This generic breadth-first closure avoids requiring a backend-specific

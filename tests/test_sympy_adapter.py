@@ -41,7 +41,7 @@ def test_sympy_adapter_operations_and_cayley_graph():
 
 def test_sympy_adapter_rejects_nonmembers():
     group = SymPyPermutationGroup(symmetric_group_3())
-    outside = Permutation(0, 1, size=4)
+    outside = Permutation(0, 3, size=4)
 
     assert outside not in group
     with pytest.raises(ValueError, match="belong"):

@@ -92,6 +92,47 @@ The multiplication table uses quadratic memory. Full validation checks
 associativity in cubic time, so this representation is intended for
 small and medium finite groups, not huge group databases.
 
+### SymPy permutation-group backend
+
+The core package does not depend on SymPy. To use SymPy's Schreier--Sims
+algorithms for permutation groups, install the optional extra:
+
+~~~console
+python -m pip install "py3k2[sympy]"
+~~~
+
+Wrap a SymPy PermutationGroup with SymPyPermutationGroup and pass the adapter
+to the same Cayley-graph routines:
+
+~~~python
+from sympy.combinatorics import Permutation, PermutationGroup
+from py3k2 import SymPyPermutationGroup, cayley_graph, is_generating_set
+
+S3 = PermutationGroup([
+    Permutation(0, 1, size=3),
+    Permutation(0, 1, 2, size=3),
+])
+group = SymPyPermutationGroup(S3)
+a = Permutation(0, 1, size=3)
+b = Permutation(0, 1, 2, size=3)
+
+print(len(group))                         # 6
+print(is_generating_set(group, [a, b]))   # True
+graph = cayley_graph(group, [a, b, b**-1])
+~~~
+
+The adapter obtains group order and tests membership using SymPy, without
+building py3k2's quadratic-size multiplication table. Element enumeration is
+performed with Schreier--Sims and cached when first requested. A default
+max_order=100000 guard protects operations that need all elements; pass
+max_order=None to disable it, or choose another positive limit.
+
+This distinction matters for Cayley graphs: constructing the full graph still
+requires enumerating every group element and creating the graph's edges.
+SymPy therefore removes the multiplication-table bottleneck, but does not
+make a huge Cayley graph inexpensive. The adapter is for permutation groups;
+matrix groups can be used after supplying a faithful permutation action.
+
 ### Cayley graphs
 
 cayley_graph(group, generators) constructs the right Cayley graph with

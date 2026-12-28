@@ -53,6 +53,11 @@ def generates_group(
     steps = tuple(dict.fromkeys(generators))
     if any(generator not in group for generator in steps):
         raise ValueError("all generators must belong to the group")
+
+    specialized = getattr(group, "is_generating_set", None)
+    if callable(specialized):
+        return bool(specialized(steps))
+
     steps += tuple(group.inverse(generator) for generator in steps)
 
     seen = {group.identity}

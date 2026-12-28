@@ -16,6 +16,7 @@ from py3k2.enumeration import (
     generate_cubic_bipartite_graphs,
 )
 from py3k2.examples import thesis_order21_example
+from py3k2.group_protocol import GroupProtocol, generates_group
 from py3k2.groups import (
     FiniteGroup,
     GroupConstructionLimit,
@@ -37,6 +38,7 @@ __all__ = [
     "EnumerationLimitExceeded",
     "FiniteGroup",
     "GroupConstructionLimit",
+    "GroupProtocol",
     "SearchLimitExceeded",
     "automorphisms",
     "bipartite_clique_graph",
@@ -47,6 +49,7 @@ __all__ = [
     "find_regular_automorphism_subgroup",
     "generate_cubic_bipartite_graphs",
     "generate_cubic_bipartite_graphs_canonical",
+    "generates_group",
     "girth",
     "is_automorphism",
     "is_cubic_bipartite_girth_at_least_8",

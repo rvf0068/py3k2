@@ -1,4 +1,4 @@
-"""Cayley graph construction for the FiniteGroup class."""
+"""Cayley graph construction for finite-group backends."""
 
 from __future__ import annotations
 
@@ -6,16 +6,16 @@ from collections.abc import Iterable
 
 import networkx as nx
 
-from py3k2.groups import FiniteGroup
+from py3k2.group_protocol import GroupProtocol, generates_group
 
 
-def is_generating_set(group: FiniteGroup, generators: Iterable) -> bool:
+def is_generating_set(group: GroupProtocol, generators: Iterable) -> bool:
     """Return whether generators generate group."""
-    return group.is_generating_set(generators)
+    return generates_group(group, generators)
 
 
 def cayley_graph(
-    group: FiniteGroup,
+    group: GroupProtocol,
     generators: Iterable,
     *,
     directed: bool = False,
@@ -45,14 +45,14 @@ def cayley_graph(
     graph.graph.update(
         cayley=True,
         cayley_side="right",
-        group_order=group.group_order,
+        group_order=len(group),
         generators=steps,
         directed=directed,
     )
     return graph
 
 
-def left_regular_action(group: FiniteGroup) -> tuple[dict, ...]:
+def left_regular_action(group: GroupProtocol) -> tuple[dict, ...]:
     """Return the left-regular action as element-to-element permutations.
 
     Each permutation is left multiplication by one group element. These

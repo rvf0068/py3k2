@@ -1,5 +1,3 @@
-import importlib
-
 import pytest
 
 sympy_combinatorics = pytest.importorskip("sympy.combinatorics")

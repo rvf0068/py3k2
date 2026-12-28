@@ -1,7 +1,10 @@
+import importlib
+
 import pytest
 
-pytest.importorskip("sympy")
-from sympy.combinatorics import Permutation, PermutationGroup
+sympy_combinatorics = pytest.importorskip("sympy.combinatorics")
+Permutation = sympy_combinatorics.Permutation
+PermutationGroup = sympy_combinatorics.PermutationGroup
 
 from py3k2 import (
     GroupEnumerationLimit,

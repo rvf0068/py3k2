@@ -1,15 +1,15 @@
 import pytest
 
-sympy_combinatorics = pytest.importorskip("sympy.combinatorics")
-Permutation = sympy_combinatorics.Permutation
-PermutationGroup = sympy_combinatorics.PermutationGroup
-
 from py3k2 import (
     GroupEnumerationLimit,
     SymPyPermutationGroup,
     cayley_graph,
     is_generating_set,
 )
+
+sympy_combinatorics = pytest.importorskip("sympy.combinatorics")
+Permutation = sympy_combinatorics.Permutation
+PermutationGroup = sympy_combinatorics.PermutationGroup
 
 
 def symmetric_group_3():

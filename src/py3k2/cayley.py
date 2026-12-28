@@ -37,7 +37,9 @@ def cayley_graph(
     representations before validation and graph construction.
     """
     steps = tuple(
-        dict.fromkeys(_normalize_generator(group, generator) for generator in generators)
+        dict.fromkeys(
+            _normalize_generator(group, generator) for generator in generators
+        )
     )
     if any(step not in group for step in steps):
         raise ValueError("all generators must belong to the group")

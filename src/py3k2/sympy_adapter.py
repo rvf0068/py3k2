@@ -38,7 +38,7 @@ class SymPyPermutationGroup:
     multiplication table. The elements are cached after their first
     enumeration. SymPy composes permutations in the opposite operand order
     from py3k2's convention, so multiply reverses the operands when composing.
-    All accepted permutations are normalized to the group's degree.
+    Permutations are normalized to the group's degree.
     """
 
     def __init__(
@@ -71,9 +71,22 @@ class SymPyPermutationGroup:
         self.name = name or "SymPy permutation group"
         self._elements: tuple[Permutation, ...] | None = None
 
-    def _normalize(self, element: Permutation) -> Permutation:
-        """Return an equivalent permutation represented at the group degree."""
-        return element.resize(self._group.degree)
+    def normalize_element(self, element: Permutation) -> Permutation:
+        """Return an equivalent element in the group's canonical degree.
+
+        Raises ValueError when the object is not a SymPy permutation or its
+        support cannot be represented at the group's degree.
+        """
+        from sympy.combinatorics import Permutation
+
+        if not isinstance(element, Permutation):
+            raise ValueError("element must be a SymPy permutation")
+        try:
+            return element.resize(self._group.degree)
+        except (TypeError, ValueError) as exc:
+            raise ValueError(
+                "permutation cannot be represented at the group's degree"
+            ) from exc
 
     @property
     def identity(self) -> Permutation:
@@ -112,12 +125,8 @@ class SymPyPermutationGroup:
 
     def __contains__(self, element: object) -> bool:
         """Check membership after normalizing harmless trailing fixed points."""
-        from sympy.combinatorics import Permutation
-
-        if not isinstance(element, Permutation):
-            return False
         try:
-            normalized = self._normalize(element)
+            normalized = self.normalize_element(element)
             return bool(self._group.contains(normalized, strict=True))
         except (TypeError, ValueError):
             return False
@@ -130,29 +139,26 @@ class SymPyPermutationGroup:
         """
         if left not in self or right not in self:
             raise ValueError("both operands must belong to this group")
-        left = self._normalize(left)
-        right = self._normalize(right)
-        return self._normalize(right * left)
+        left = self.normalize_element(left)
+        right = self.normalize_element(right)
+        return self.normalize_element(right * left)
 
     def inverse(self, element: Permutation) -> Permutation:
         """Return the inverse, represented at the group's degree."""
         if element not in self:
             raise ValueError("element must belong to this group")
-        return self._normalize(self._normalize(element) ** -1)
+        return self.normalize_element(self.normalize_element(element) ** -1)
 
     def is_generating_set(self, generators: Sequence[Permutation]) -> bool:
         """Test generation using SymPy's Schreier--Sims group-order routine."""
         from sympy.combinatorics import PermutationGroup
 
-        steps = tuple(dict.fromkeys(generators))
+        steps = tuple(dict.fromkeys(self.normalize_element(g) for g in generators))
         if any(generator not in self for generator in steps):
             raise ValueError("all generators must belong to the group")
-        normalized_steps = tuple(
-            dict.fromkeys(self._normalize(generator) for generator in steps)
-        )
-        if not normalized_steps:
+        if not steps:
             return self._order == 1
-        subgroup = PermutationGroup(list(normalized_steps))
+        subgroup = PermutationGroup(list(steps))
         return int(subgroup.order()) == self._order
 
     def __repr__(self) -> str:

@@ -39,6 +39,40 @@ def test_sympy_adapter_operations_and_cayley_graph():
     assert graph.number_of_edges() == 9
 
 
+def test_sympy_adapter_uses_py3k2_composition_order():
+    group = SymPyPermutationGroup(symmetric_group_3())
+    transposition = Permutation(0, 1, size=3)
+    cycle = Permutation(0, 1, 2, size=3)
+
+    product = group.multiply(transposition, cycle)
+    expected = Permutation([transposition(cycle(point)) for point in range(3)])
+
+    assert product == expected
+    assert product != group.multiply(cycle, transposition)
+
+    graph = cayley_graph(group, [cycle], directed=True)
+    assert graph.has_edge(transposition, product)
+
+
+def test_sympy_adapter_normalizes_trailing_fixed_points():
+    group = SymPyPermutationGroup(symmetric_group_3())
+    transposition = Permutation(0, 1, size=3)
+    cycle = Permutation(0, 1, 2, size=3)
+    extended_transposition = Permutation(0, 1, size=4)
+    extended_cycle = Permutation(0, 1, 2, size=4)
+
+    assert extended_transposition in group
+    assert extended_cycle in group
+    assert group.multiply(extended_transposition, extended_cycle) == (
+        group.multiply(transposition, cycle)
+    )
+    assert group.multiply(extended_transposition, extended_cycle).size == 3
+    assert group.inverse(extended_transposition).size == 3
+
+    graph = cayley_graph(group, [extended_cycle], directed=True)
+    assert graph.number_of_nodes() == len(group)
+
+
 def test_sympy_adapter_rejects_nonmembers():
     group = SymPyPermutationGroup(symmetric_group_3())
     outside = Permutation(0, 3, size=4)

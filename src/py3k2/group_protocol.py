@@ -2,18 +2,20 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Iterator, Sequence
+from collections.abc import Hashable, Iterable, Iterator, Sequence
 from typing import Protocol, TypeVar
 
-Element = TypeVar("Element")
+Element = TypeVar("Element", bound=Hashable)
 
 
 class GroupProtocol(Protocol[Element]):
     """Minimal finite-group interface required by py3k2 graph algorithms.
 
-    Implementations must expose all elements exactly once. The protocol does
-    not prescribe how elements or multiplication are represented; in
-    particular, it does not require a multiplication table.
+    Implementations must expose all elements exactly once, and each element
+    must be hashable. Hashability is required by membership-based closure
+    algorithms and by NetworkX when group elements are used as graph nodes.
+    The protocol does not prescribe how elements or multiplication are
+    represented; in particular, it does not require a multiplication table.
     """
 
     @property

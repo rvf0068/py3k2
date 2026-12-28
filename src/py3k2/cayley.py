@@ -14,6 +14,12 @@ def is_generating_set(group: GroupProtocol, generators: Iterable) -> bool:
     return generates_group(group, generators)
 
 
+def _normalize_generator(group: GroupProtocol, generator):
+    """Use a backend's optional canonical representation hook, if present."""
+    normalize = getattr(group, "normalize_element", None)
+    return normalize(generator) if callable(normalize) else generator
+
+
 def cayley_graph(
     group: GroupProtocol,
     generators: Iterable,
@@ -26,8 +32,13 @@ def cayley_graph(
     undirected graph, the generating set must be inverse closed and must not
     contain the identity. The set need not generate the whole group; in that
     case the Cayley graph is disconnected.
+
+    Backends may expose normalize_element(element) to canonicalize equivalent
+    representations before validation and graph construction.
     """
-    steps = tuple(dict.fromkeys(generators))
+    steps = tuple(
+        dict.fromkeys(_normalize_generator(group, generator) for generator in generators)
+    )
     if any(step not in group for step in steps):
         raise ValueError("all generators must belong to the group")
     if group.identity in steps:

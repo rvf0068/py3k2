@@ -73,6 +73,29 @@ def test_sympy_adapter_normalizes_trailing_fixed_points():
     assert graph.number_of_nodes() == len(group)
 
 
+def test_undirected_cayley_graph_normalizes_extended_inverse_generators():
+    group = SymPyPermutationGroup(symmetric_group_3())
+    extended_cycle = Permutation(0, 1, 2, size=4)
+    extended_inverse = extended_cycle ** -1
+
+    graph = cayley_graph(group, [extended_cycle, extended_inverse])
+
+    assert graph.number_of_nodes() == len(group)
+    assert graph.number_of_edges() == 6
+    assert graph.graph["generators"] == (
+        group.normalize_element(extended_cycle),
+        group.normalize_element(extended_inverse),
+    )
+
+
+def test_undirected_cayley_graph_rejects_extended_identity():
+    group = SymPyPermutationGroup(symmetric_group_3())
+    extended_identity = Permutation(size=4)
+
+    with pytest.raises(ValueError, match="identity"):
+        cayley_graph(group, [extended_identity])
+
+
 def test_sympy_adapter_rejects_nonmembers():
     group = SymPyPermutationGroup(symmetric_group_3())
     outside = Permutation(0, 3, size=4)

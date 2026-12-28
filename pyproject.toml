@@ -21,6 +21,7 @@ sympy = [
 dev = [
     "pytest>=8",
     "ruff>=0.6",
+    "sympy>=1.13",
 ]
 
 [tool.hatch.build.targets.wheel]

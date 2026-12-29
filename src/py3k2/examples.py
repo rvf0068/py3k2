@@ -60,7 +60,6 @@ def thesis_order21_example() -> tuple[
     return group, generators, cayley_graph(group, generators)
 
 
-
 def pgl2_7_type2_example() -> tuple[
     FiniteGroup[tuple[int, ...]],
     tuple[tuple[int, ...], ...],

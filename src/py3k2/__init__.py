@@ -26,6 +26,7 @@ from py3k2.groups import (
     semidirect_product,
 )
 from py3k2.local_properties import is_locally_3k2
+from py3k2.projective import projective_linear_group
 from py3k2.reconstruction import (
     girth,
     is_cubic_bipartite_girth_at_least_8,
@@ -61,6 +62,7 @@ __all__ = [
     "is_regular_action",
     "left_regular_action",
     "permutation_group",
+    "projective_linear_group",
     "reconstruct_locally_3k2_graph",
     "semidirect_product",
     "thesis_order21_example",

@@ -1,3 +1,5 @@
+import pytest
+
 from py3k2 import (
     analyze_cayley_candidate,
     cyclic_group,
@@ -18,12 +20,8 @@ def test_type2_cayley_generator_formula():
 def test_type2_cayley_generators_reject_elements_outside_group():
     group = cyclic_group(7)
 
-    try:
+    with pytest.raises(ValueError, match="belong to the group"):
         type2_cayley_generators(group, 1, 7)
-    except ValueError as error:
-        assert "belong to the group" in str(error)
-    else:
-        raise AssertionError("expected ValueError for an element outside the group")
 
 
 def test_pgl2_7_type2_example_and_bipartite_clique_girth():

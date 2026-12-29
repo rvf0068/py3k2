@@ -14,6 +14,32 @@ def is_generating_set(group: GroupProtocol, generators: Iterable) -> bool:
     return generates_group(group, generators)
 
 
+def type2_cayley_generators(group: GroupProtocol, a, b) -> tuple:
+    """Return the six generators in the Type-2 locally-3K2 construction.
+
+    The returned tuple is
+
+        (a, a^-1, b, b^-1, a^-1*b, b^-1*a).
+
+    This is a candidate-construction helper, not a certificate that the
+    resulting Cayley graph is locally 3K2. In particular, callers should
+    check that the six entries are distinct, that they generate the group,
+    and that the graph passes is_locally_3k2.
+    """
+    if a not in group or b not in group:
+        raise ValueError("a and b must belong to the group")
+    a_inverse = group.inverse(a)
+    b_inverse = group.inverse(b)
+    return (
+        a,
+        a_inverse,
+        b,
+        b_inverse,
+        group.multiply(a_inverse, b),
+        group.multiply(b_inverse, a),
+    )
+
+
 def _normalize_generator(group: GroupProtocol, generator):
     """Use a backend's optional canonical representation hook, if present."""
     normalize = getattr(group, "normalize_element", None)

@@ -83,6 +83,8 @@ Available constructors:
   automorphisms.
 - permutation_group(generators) to generate a finite subgroup of a symmetric
   group directly from permutations, with an order cap.
+- projective_linear_group(p) for the natural permutation representation of
+  PGL(2,p) on the projective line over a prime field.
 
 The permutation-group constructor uses only tuples and Python dictionaries,
 so it can generate small examples without SymPy, SageMath, or GAP. It raises
@@ -326,3 +328,18 @@ dependencies.
 ## License
 
 MIT. See LICENSE.
+
+
+For example, PGL(2,7) has order 336 and acts on the eight points of the
+projective line over F7:
+
+~~~python
+from py3k2 import projective_linear_group
+
+group = projective_linear_group(7)
+print(len(group))  # 336
+~~~
+
+The projective-linear constructor uses only pure Python. Its explicit
+multiplication table has quadratic memory cost, so its default order limit is
+5,000; pass a smaller or larger max_order when appropriate.

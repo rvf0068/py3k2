@@ -45,7 +45,7 @@ def analyze_cayley_candidate(
     If the graph is locally 3K2, this function also constructs BK(G) and
     computes its girth. It does not assume that BK(G) is connected.
     """
-    steps = tuple(dict.fromkeys(generators))
+    steps = tuple(generators)
     generates = is_generating_set(group, steps)
     graph = cayley_graph(group, steps)
     locally_3k2 = is_locally_3k2(graph)

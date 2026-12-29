@@ -151,6 +151,25 @@ acts by automorphisms on this right Cayley graph.
 is_locally_3k2(G) tests whether every vertex neighborhood induces exactly
 three disjoint edges.
 
+For the Type-2 construction from the locally-3K2 Cayley graph literature,
+type2_cayley_generators(group, a, b) returns
+
+~~~python
+(a, a_inverse, b, b_inverse,
+ group.multiply(a_inverse, b), group.multiply(b_inverse, a))
+~~~
+
+This constructs a candidate generating set; it does not certify the local
+property. Use analyze_cayley_candidate(group, generators) to build the Cayley
+graph, test whether it generates the group and is locally 3K2, and, when the
+local test passes, construct BK(G) and compute its girth. The returned
+CayleyCandidateAnalysis contains the graph objects as well as the computed
+flags and girth. Its BK fields are None when the local test fails.
+
+The reproducible pgl2_7_type2_example() returns a Type-2 example on PGL(2,7).
+Its Cayley graph has 336 vertices; its bipartite clique graph has 672 vertices
+and girth 12.
+
 bipartite_clique_graph(G) constructs the incidence graph between the
 vertices of G and its maximal cliques. For locally 3K2 graphs, the maximal
 cliques are triangles, and this is the bipartite clique graph BK(G) used in
@@ -343,3 +362,17 @@ print(len(group))  # 336
 The projective-linear constructor uses only pure Python. Its explicit
 multiplication table has quadratic memory cost, so its default order limit is
 5,000; pass a smaller or larger max_order when appropriate.
+
+
+Example: analyze the PGL(2,7) Type-2 candidate
+
+~~~python
+from py3k2 import analyze_cayley_candidate, pgl2_7_type2_example
+
+group, generators, graph = pgl2_7_type2_example()
+result = analyze_cayley_candidate(group, generators)
+
+print(result.generates_group)  # True
+print(result.locally_3k2)      # True
+print(result.bk_girth)         # 12
+~~~

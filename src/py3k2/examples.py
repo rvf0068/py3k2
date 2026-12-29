@@ -58,3 +58,31 @@ def thesis_order21_example() -> tuple[
         group.multiply(f1_squared, f2_sixth),
     )
     return group, generators, cayley_graph(group, generators)
+
+
+
+def pgl2_7_type2_example() -> tuple[
+    FiniteGroup[tuple[int, ...]],
+    tuple[tuple[int, ...], ...],
+    nx.Graph,
+]:
+    """Return a Type-2 locally-3K2 Cayley graph on PGL(2,7).
+
+    Points of the projective line are labelled 0,...,6,7, with 7 denoting
+    infinity. The elements a and b act as the Mobius transformations
+
+        a(x) = x + 3
+        b(x) = 1 / (4*x + 1).
+
+    The six generators are a, a^-1, b, b^-1, a^-1*b, b^-1*a. The resulting
+    Cayley graph has 336 vertices and 1,008 edges; its bipartite clique graph
+    has 672 vertices, 1,008 edges, and girth 12.
+    """
+    from py3k2.cayley import type2_cayley_generators
+    from py3k2.projective import projective_linear_group
+
+    group = projective_linear_group(7)
+    a = (3, 4, 5, 6, 0, 1, 2, 7)
+    b = (1, 3, 4, 6, 5, 7, 2, 0)
+    generators = type2_cayley_generators(group, a, b)
+    return group, generators, cayley_graph(group, generators)

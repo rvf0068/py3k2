@@ -54,3 +54,13 @@ def test_cayley_analysis_omits_bk_when_graph_is_not_locally_3k2():
     assert not analysis.locally_3k2
     assert analysis.bk_graph is None
     assert analysis.bk_girth is None
+
+
+
+def test_cayley_analysis_preserves_repeated_input_generators():
+    group = cyclic_group(7)
+    supplied = (1, 6, 1, 6)
+
+    analysis = analyze_cayley_candidate(group, supplied)
+
+    assert analysis.generators == supplied
